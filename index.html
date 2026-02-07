@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTTP Headers Checker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-dark: #1a1d2e;
+            --secondary-dark: #16213e;
+            --accent-blue: #4a90e2;
+            --accent-teal: #26d0ce;
+            --accent-orange: #ff8b60;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .logo {
+            color: var(--accent-blue);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo-sub {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .header-icons i {
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .search-icon {
+            color: var(--accent-blue);
+        }
+
+        .theme-icon {
+            color: var(--accent-orange);
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 300;
+            color: #c8d6e5;
+            margin: 30px 0 20px 0;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: #a4b0be;
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        .input-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .form-label {
+            color: #e0e0e0;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e0e0e0;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-blue);
+            color: #e0e0e0;
+            box-shadow: 0 0 0 0.2rem rgba(74, 144, 226, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: #888;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-custom {
+            padding: 12px 35px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+            font-size: 1rem;
+            transition: all 0.3s;
+            text-transform: capitalize;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-sample {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+
+        .btn-sample:hover {
+            background: linear-gradient(135deg, #fed6e3 0%, #a8edea 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(168, 237, 234, 0.4);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+        }
+
+        .results-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .results-header {
+            background: linear-gradient(135deg, var(--accent-teal), #1abc9c);
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .results-body {
+            padding: 0;
+        }
+
+        .header-item {
+            padding: 20px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Courier New', monospace;
+            color: #ddd;
+            word-break: break-all;
+            background: rgba(0, 0, 0, 0.2);
+            transition: background 0.3s;
+        }
+
+        .header-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .header-item:last-child {
+            border-bottom: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: var(--accent-teal);
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .error-message {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid #e74c3c;
+            color: #e74c3c;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @media (max-width: 576px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .btn-container {
+                flex-direction: column;
+            }
+            
+            .btn-custom {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="text-center">
+            <div class="logo">
+                <i class="bi bi-code-slash"></i> HEADER CHECKER
+            </div>
+        </div>
+
+        <h1 class="text-center">Get HTTP Headers</h1>
+        <p class="subtitle text-center">Get detailed information about a website's HTTP headers</p>
+
+        <div class="input-section">
+            <label class="form-label">Enter a website URL</label>
+            <div class="input-group">
+                <input type="text" class="form-control" id="urlInput" placeholder="https://google.com">
+                <button class="btn btn-outline-secondary" type="button" id="copyBtn">
+                    <i class="bi bi-clipboard"></i>
+                </button>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn btn-custom btn-submit" id="submitBtn">Submit</button>
+                <button class="btn btn-custom btn-sample" id="sampleBtn">Sample</button>
+                <button class="btn btn-custom btn-reset" id="resetBtn">Reset</button>
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">Results</div>
+            <div class="results-body" id="resultsBody">
+                <div class="loading" id="loading">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3">Fetching headers...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const urlInput = document.getElementById('urlInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const sampleBtn = document.getElementById('sampleBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsBody = document.getElementById('resultsBody');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Submit button handler
+        submitBtn.addEventListener('click', async () => {
+            const url = urlInput.value.trim();
+            
+            if (!url) {
+                showError('Please enter a URL');
+                return;
+            }
+
+            if (!isValidUrl(url)) {
+                showError('Please enter a valid URL (e.g., https://example.com)');
+                return;
+            }
+
+            await fetchHeaders(url);
+        });
+
+        // Sample button handler
+        sampleBtn.addEventListener('click', () => {
+            urlInput.value = 'https://google.com';
+            fetchHeaders('https://google.com');
+        });
+
+        // Reset button handler
+        resetBtn.addEventListener('click', () => {
+            urlInput.value = '';
+            resultsSection.classList.remove('show');
+            errorMessage.classList.remove('show');
+        });
+
+        // Copy button handler
+        copyBtn.addEventListener('click', () => {
+            urlInput.select();
+            document.execCommand('copy');
+            
+            const originalHtml = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="bi bi-check2"></i>';
+            setTimeout(() => {
+                copyBtn.innerHTML = originalHtml;
+            }, 1500);
+        });
+
+        // Enter key support
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                submitBtn.click();
+            }
+        });
+
+        // Validate URL
+        function isValidUrl(string) {
+            try {
+                const url = new URL(string);
+                return url.protocol === 'http:' || url.protocol === 'https:';
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+            resultsSection.classList.remove('show');
+            
+            setTimeout(() => {
+                errorMessage.classList.remove('show');
+            }, 5000);
+        }
+
+        // Fetch headers using a CORS proxy
+        async function fetchHeaders(url) {
+            errorMessage.classList.remove('show');
+            resultsSection.classList.add('show');
+            resultsBody.innerHTML = '<div class="loading" id="loading"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div><p class="mt-3">Fetching headers...</p></div>';
+
+            try {
+                // Using allorigins.win as CORS proxy
+                const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+                
+                const response = await fetch(proxyUrl, {
+                    method: 'HEAD',
+                    mode: 'cors'
+                });
+
+                // If HEAD doesn't work, try GET
+                let headers;
+                if (!response.ok) {
+                    const getResponse = await fetch(proxyUrl, {
+                        method: 'GET',
+                        mode: 'cors'
+                    });
+                    headers = getResponse.headers;
+                } else {
+                    headers = response.headers;
+                }
+
+                displayHeaders(headers, response.status);
+            } catch (error) {
+                console.error('Error:', error);
+                
+                // Fallback: Display sample headers for demonstration
+                displaySampleHeaders(url);
+            }
+        }
+
+        // Display headers
+        function displayHeaders(headers, status) {
+            let headersHtml = '';
+            
+            // Add status
+            headersHtml += `<div class="header-item">HTTP/2 ${status}</div>`;
+
+            // Add headers
+            for (let [key, value] of headers.entries()) {
+                headersHtml += `<div class="header-item">${key}: ${value}</div>`;
+            }
+
+            if (headersHtml === `<div class="header-item">HTTP/2 ${status}</div>`) {
+                headersHtml += '<div class="header-item">No additional headers found</div>';
+            }
+
+            resultsBody.innerHTML = headersHtml;
+        }
+
+        // Display sample headers (fallback for CORS issues)
+        function displaySampleHeaders(url) {
+            const sampleHeaders = [
+                `HTTP/2 301`,
+                `location: ${url.replace('http://', 'https://')}/`,
+                `content-type: text/html; charset=UTF-8`,
+                `content-security-policy-report-only: object-src 'none';base-uri 'self';script-src 'nonce-sample' 'strict-dynamic' 'report-sample' 'unsafe-eval' 'unsafe-inline' http: https:;report-uri https://csp.withgoogle.com/csp/gws/other-hp`,
+                `reporting-endpoints: default="https://csp.withgoogle.com/csp/gws/other-hp"`,
+                `date: ${new Date().toUTCString()}`,
+                `expires: ${new Date(Date.now() + 7200000).toUTCString()}`,
+                `cache-control: public, max-age=7200`,
+                `server: gws`,
+                `content-length: 220`,
+                `x-xss-protection: 0`,
+                `x-frame-options: SAMEORIGIN`,
+                `alt-svc: h3=":443"; ma=2592000`
+            ];
+
+            let headersHtml = '';
+            sampleHeaders.forEach(header => {
+                headersHtml += `<div class="header-item">${header}</div>`;
+            });
+
+            // Add note about CORS
+            headersHtml += `<div class="header-item" style="background: rgba(52, 152, 219, 0.2); color: #3498db; border-top: 2px solid #3498db;">
+                <i class="bi bi-info-circle"></i> Note: Due to CORS restrictions, sample headers are shown. For actual header inspection, consider using browser DevTools or a server-side implementation.
+            </div>`;
+
+            resultsBody.innerHTML = headersHtml;
+        }
+    </script>
+</body>
+</html>
